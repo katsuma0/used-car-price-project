@@ -1,0 +1,9 @@
+# raw data is 1.4 GB; see README for the download link
+data/raw/
+
+__pycache__/
+*.pyc
+.DS_Store
+
+# regenerable intermediate arrays (model.py rebuilds them)
+results/diag_*.parquet
