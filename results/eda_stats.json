@@ -1,22 +1,22 @@
 {
-  "n": 72036,
+  "n": 72120,
   "n_manufacturers": 34,
   "price_median": 9000.0,
-  "price_mean": 12852.224984729857,
-  "price_skew": 2.4587111881876424,
-  "log_price_skew": -0.02845372562370001,
+  "price_mean": 12857.37145036051,
+  "price_skew": 2.456274213818329,
+  "log_price_skew": -0.02880624182566779,
   "age_median": 11.0,
   "odometer_median": 119000.0,
-  "share_over_44500": 0.02382142262202232,
+  "share_over_44500": 0.023835274542429286,
   "corr_price": {
     "age": -0.549,
     "odometer": -0.482,
     "cylinders": 0.28
   },
   "corr_log_price": {
-    "age": -0.63,
+    "age": -0.629,
     "odometer": -0.529,
-    "cylinders": 0.241
+    "cylinders": 0.242
   },
   "median_by_type": {
     "mini-van": 6450.0,
@@ -26,9 +26,9 @@
     "coupe": 9000.0,
     "SUV": 9995.0,
     "convertible": 10950.0,
-    "van": 11550.0,
+    "van": 11500.0,
     "offroad": 14000.0,
-    "pickup": 14990.0,
+    "pickup": 14994.0,
     "truck": 17390.0
   }
 }

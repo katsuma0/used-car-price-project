@@ -60,9 +60,15 @@ def main():
     record("raw listings", "Kaggle export, April-May 2021 snapshot", df)
 
     # 1. Cross-region reposts: identical (year, manufacturer, model, price,
-    # odometer) is the same physical car posted in several regions.
+    # odometer) is the same physical car posted in several regions. Rows
+    # missing any key field are left alone -- a duplicate you can't verify
+    # isn't a duplicate.
     dup_key = ["year", "manufacturer", "model", "price", "odometer"]
-    df = df.drop_duplicates(subset=dup_key, keep="first")
+    complete_key = df[dup_key].notna().all(axis=1)
+    df = pd.concat([
+        df[complete_key].drop_duplicates(subset=dup_key, keep="first"),
+        df[~complete_key],
+    ]).sort_index()
     record("de-duplicate reposts",
            "same year/make/model/price/odometer posted in several regions", df)
 
@@ -129,10 +135,10 @@ def main():
 
     # 9. Manufacturers with too few listings to estimate a brand effect.
     counts = df["manufacturer"].value_counts()
-    small = sorted(counts[counts < MIN_PER_MANUFACTURER].index)
-    df = df[~df["manufacturer"].isin(small)]
+    small = counts[counts < MIN_PER_MANUFACTURER].sort_index()
+    df = df[~df["manufacturer"].isin(small.index)]
     record(f"manufacturers with {MIN_PER_MANUFACTURER}+ listings",
-           f"dropped: {', '.join(small)}", df)
+           "dropped: " + ", ".join(f"{m} ({n})" for m, n in small.items()), df)
 
     df = df.drop(columns=["posting_date"]).reset_index(drop=True)
 

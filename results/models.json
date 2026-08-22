@@ -3,76 +3,90 @@
     {
       "name": "M1 dollar (2025 spec)",
       "formula": "price ~ age + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan'))",
-      "nobs": 57645,
+      "nobs": 57715,
       "df_model": 56,
-      "r2": 0.6669660304349625,
-      "adj_r2": 0.6666421799401434,
-      "aic": 1176771.7907453831,
-      "bic": 1177282.628096508,
-      "f_stat": 2059.4874520958574,
+      "r2": 0.6697196493458948,
+      "adj_r2": 0.6693988664599704,
+      "aic": 1177229.5568953247,
+      "bic": 1177740.4634212155,
+      "f_stat": 2087.766145678045,
       "f_p": 0.0,
-      "resid_se": 6552.657340491124
+      "resid_se": 6497.758809427091
     },
     {
       "name": "M2 log(price) + drive",
       "formula": "log_price ~ age + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
-      "nobs": 57645,
+      "nobs": 57715,
       "df_model": 58,
-      "r2": 0.7685984628481527,
-      "adj_r2": 0.7683653977081046,
-      "aic": 52815.39253544483,
-      "bic": 53344.154004153184,
-      "f_stat": 3297.7838843238696,
+      "r2": 0.7660118101267768,
+      "adj_r2": 0.7657764258647286,
+      "aic": 53624.818131586304,
+      "bic": 54153.65120224519,
+      "f_stat": 3254.3034247979986,
       "f_p": 0.0,
-      "resid_se": 0.382379781171015
+      "resid_se": 0.38485689718087834
     },
     {
       "name": "M3 final (+ age^2)",
       "formula": "log_price ~ age + I(age**2) + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
-      "nobs": 57645,
+      "nobs": 57715,
       "df_model": 59,
-      "r2": 0.7742539405295823,
-      "adj_r2": 0.7740226473541242,
-      "aic": 51391.040755257374,
-      "bic": 51928.764282757395,
-      "f_stat": 3347.500154278633,
+      "r2": 0.7720057515411971,
+      "adj_r2": 0.7717724385473705,
+      "aic": 52129.09997929013,
+      "bic": 52666.896322333065,
+      "f_stat": 3308.884511229341,
       "f_p": 0.0,
-      "resid_se": 0.3776814549855949
+      "resid_se": 0.3798988835228433
     }
   ],
   "f_tests": [
     {
-      "test": "curvature: add age^2 to M2",
-      "F": 1442.6417145403038,
+      "test": "curvature: add age^2 to M2 (classical)",
+      "F": 1515.7430267844732,
       "p": 0.0,
       "df_num": 1,
-      "df_den": 57585
+      "df_den": 57655
     },
     {
-      "test": "brand: manufacturer block in M3",
-      "F": 211.89362101140654,
+      "test": "brand: manufacturer block in M3 (classical)",
+      "F": 210.35335792096208,
       "p": 0.0,
       "df_num": 33,
-      "df_den": 57585
+      "df_den": 57655
+    },
+    {
+      "test": "curvature: age^2 in M3 (HC1 robust Wald)",
+      "F": 985.9677994776732,
+      "p": 1.312612879786076e-214,
+      "df_num": 1,
+      "df_den": 57655
+    },
+    {
+      "test": "brand: manufacturer block in M3 (HC1 robust Wald)",
+      "F": 223.56855644174985,
+      "p": 0.0,
+      "df_num": 33,
+      "df_den": 57655
     }
   ],
   "breusch_pagan": {
     "M1_dollar": {
-      "lm": 3175.269945850853,
+      "lm": 3400.461541300302,
       "lm_p": 0.0
     },
     "M3_log": {
-      "lm": 1576.751660379226,
-      "lm_p": 9.37837747601345e-291
+      "lm": 1593.1822710053434,
+      "lm_p": 3.40729887759305e-294
     }
   },
   "boxcox": {
-    "mle": 0.17000000000000004,
+    "mle": 0.18,
     "ci": [
-      0.16500000000000004,
-      0.17500000000000004
+      0.17500000000000004,
+      0.18
     ]
   },
-  "train_n": 57645,
-  "test_n": 14391
+  "train_n": 57715,
+  "test_n": 14405
 }

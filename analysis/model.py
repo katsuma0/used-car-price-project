@@ -5,6 +5,7 @@ is touched by validate.py alone. Outputs land in results/ as JSON/CSV.
 """
 
 import json
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -92,15 +93,31 @@ def main():
                  model_summary(m2, "M2 log(price) + drive", F_M2),
                  model_summary(m3, "M3 final (+ age^2)", F_M3)]
 
-    # ---- nested F-tests ----
+    # ---- nested tests: classical partial F, plus the HC1-robust Wald
+    # version (Breusch-Pagan rejects homoskedasticity, so the robust Wald
+    # is the test the report quotes) ----
     def partial_f(small, big, label):
         f, p, dfd = big.compare_f_test(small)
         return {"test": label, "F": float(f), "p": float(p),
                 "df_num": int(dfd), "df_den": int(big.df_resid)}
 
+    def robust_wald(res, terms, label):
+        rob = res.get_robustcov_results(cov_type="HC1")
+        names = res.model.exog_names
+        idx = [i for i, nm in enumerate(names) if nm in terms]
+        R = np.zeros((len(idx), len(names)))
+        for r, i in enumerate(idx):
+            R[r, i] = 1.0
+        w = rob.wald_test(R, use_f=True, scalar=True)
+        return {"test": label, "F": float(w.statistic), "p": float(w.pvalue),
+                "df_num": len(idx), "df_den": int(res.df_resid)}
+
+    mfr_terms = [nm for nm in m3.model.exog_names if nm.startswith("C(manufacturer")]
     ftests = [
-        partial_f(m2, m3, "curvature: add age^2 to M2"),
-        partial_f(m3_nomfr, m3, "brand: manufacturer block in M3"),
+        partial_f(m2, m3, "curvature: add age^2 to M2 (classical)"),
+        partial_f(m3_nomfr, m3, "brand: manufacturer block in M3 (classical)"),
+        robust_wald(m3, ["I(age ** 2)"], "curvature: age^2 in M3 (HC1 robust Wald)"),
+        robust_wald(m3, mfr_terms, "brand: manufacturer block in M3 (HC1 robust Wald)"),
     ]
 
     # ---- Breusch-Pagan on M1 and M3 ----
@@ -138,6 +155,12 @@ def main():
 
     vif = vif_table(train)
     vif.to_csv(RESULTS / "vif.csv", index=False)
+
+    # keep the copies the report links in sync with results/
+    site_data = RESULTS.parent / "docs" / "data"
+    site_data.mkdir(parents=True, exist_ok=True)
+    for fn in ["coefs_final.csv", "vif.csv"]:
+        shutil.copy(RESULTS / fn, site_data / fn)
 
     bc = boxcox_profile(train)
 

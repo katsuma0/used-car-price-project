@@ -12,16 +12,17 @@ with the full applied-regression toolkit from my McMaster statistics courses
 | | 2025 version | this version |
 |---|---|---|
 | response | price in dollars | log(price), chosen by Box–Cox |
-| duplicate listings | kept | removed (181,991 cross-region reposts) |
+| duplicate listings | kept | removed (171,428 cross-region reposts) |
 | luxury cars | deleted above $44,500 | kept to $125,000 |
 | diagnostics | — | residuals, Q–Q, scale-location, leverage, Cook's D, VIF, Breusch–Pagan |
-| inference | default standard errors | heteroskedasticity-robust (HC1) |
-| model choice | one model | three nested models, partial F-tests, AIC, 5-fold CV |
+| inference | default standard errors | heteroskedasticity-robust (HC1), nested tests included |
+| model choice | one model | three nested models, robust Wald tests, AIC, 5-fold CV |
 | uncertainty | one MAE number | 95% prediction intervals, coverage verified out of sample |
 
-Headline results, all on a 14,391-listing held-out test set: R² = 0.77,
-median absolute error $1,833 (the 2025 spec scores $3,001 on identical data),
-and 95% prediction intervals that cover 94.96% of held-out prices.
+Headline results, all on a 14,405-listing held-out test set: R² = 0.78 (log
+price), median absolute error $1,835 (the 2025 spec scores $3,032 on
+identical data), and 95% prediction intervals that cover 95.3% of held-out
+prices.
 
 ## Repository layout
 
@@ -29,10 +30,11 @@ and 95% prediction intervals that cover 94.96% of held-out prices.
 analysis/
   clean.py          raw CSV -> data/cars_clean.parquet + attrition log
   spec.py           model formulas, train/test split (seed 138)
-  model.py          OLS fits, Box-Cox profile, partial F-tests, VIF,
-                    Breusch-Pagan, robust coefficient tables
+  model.py          OLS fits, Box-Cox profile, nested tests (robust Wald +
+                    classical partial F), VIF, Breusch-Pagan, robust tables
   eda.py            exploratory figures + summary stats
-  diagnostics.py    residual / influence figures
+  diagnostics.py    residual / influence figures (reads intermediates
+                    written by model.py -- run model.py first)
   validate.py       held-out metrics, cross-validation, interval coverage,
                     the six example cars
   results_figs.py   prediction, effect and comparison figures
@@ -65,5 +67,5 @@ cd analysis && python model.py && python validate.py
 
 [Used Cars Dataset](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data)
 by Austin Reese (Craigslist listings, April–May 2021 snapshot, 426,880 rows).
-The cleaned modeling table (`data/cars_clean.parquet`, 72,036 rows) is
+The cleaned modeling table (`data/cars_clean.parquet`, 72,120 rows) is
 committed so the modeling stages run without the 1.4 GB raw file.

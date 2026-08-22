@@ -178,14 +178,13 @@ def fig_example_cars():
         v = json.load(f)
     held = v["held_out_cars"]
     cars = v["example_cars"]
-    rows = ([{**h, "actual": h["price"], "group": "held-out 2021 listings"}
-             for h in held]
-            + [{**c, "group": "2025 Autotrader listings"} for c in cars])
+    rows = ([{**h, "actual": h["price"]} for h in held] + list(cars))
     for name, t in each_theme():
         fig, ax = plt.subplots(figsize=(9.0, 4.6))
         y = np.arange(len(rows))[::-1]
+        band = "#E4E4E4" if name == "light" else "#4A4A48"
         for yi, r in zip(y, rows):
-            ax.hlines(yi, r["pi_lo"], r["pi_hi"], color=t["grid"], linewidth=5,
+            ax.hlines(yi, r["pi_lo"], r["pi_hi"], color=band, linewidth=5,
                       zorder=1)
         h_pred = ax.scatter([r["pred"] for r in rows], y, s=64, c=t["s1"],
                             zorder=3, edgecolors=t["surface"], linewidths=1.5,
@@ -199,7 +198,7 @@ def fig_example_cars():
         ax.grid(axis="y", visible=False)
         ax.tick_params(length=0)
         ax.axhline(2.5, color=t["baseline"], linewidth=1)
-        ax.annotate("held-out 2021 listings", xy=(0.99, 5.6),
+        ax.annotate("2021 listings, out of sample", xy=(0.99, 5.6),
                     xycoords=("axes fraction", "data"), ha="right",
                     color=t["ink2"], fontsize=9)
         ax.annotate("2025 Autotrader listings (4 years of market drift)",

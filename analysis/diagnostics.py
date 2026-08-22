@@ -25,9 +25,18 @@ def _qq(ax, sr, t):
     ax.set_xlabel("theoretical quantiles")
 
 
+def _load_diag(name):
+    path = RESULTS / name
+    if not path.exists():
+        raise SystemExit(
+            f"{path} not found -- run model.py first (it writes the "
+            "residual/influence arrays these figures plot)")
+    return pd.read_parquet(path)
+
+
 def fig_raw_vs_log():
-    d1 = pd.read_parquet(RESULTS / "diag_m1.parquet")
-    d3 = pd.read_parquet(RESULTS / "diag_m3.parquet")
+    d1 = _load_diag("diag_m1.parquet")
+    d3 = _load_diag("diag_m3.parquet")
     rng = np.random.default_rng(7)
     i1 = rng.choice(len(d1), N_PTS, replace=False)
     i3 = rng.choice(len(d3), N_PTS, replace=False)
@@ -40,6 +49,7 @@ def fig_raw_vs_log():
         ax.yaxis.set_major_formatter(mtick.FuncFormatter(dollars))
         ax.xaxis.set_major_formatter(mtick.FuncFormatter(dollars))
         ax.set_title("M1 (price in dollars): residuals vs fitted")
+        ax.set_xlabel("fitted value ($)")
         ax.set_ylabel("residual")
         s1 = (d1["resid"] / d1["resid"].std()).iloc[i1]
         ax = axes[0, 1]
@@ -51,7 +61,7 @@ def fig_raw_vs_log():
         _scatter(ax, d3["fitted"].iloc[i3], d3["resid"].iloc[i3], t)
         ax.axhline(0, color=t["ink"], linewidth=1)
         ax.set_title("M3 (log price): residuals vs fitted")
-        ax.set_xlabel("fitted value")
+        ax.set_xlabel("fitted value (log price)")
         ax.set_ylabel("residual (log units)")
         ax = axes[1, 1]
         _qq(ax, d3["student"].iloc[i3].to_numpy(), t)
@@ -64,7 +74,7 @@ def fig_raw_vs_log():
 
 
 def fig_final_diagnostics():
-    d3 = pd.read_parquet(RESULTS / "diag_m3.parquet")
+    d3 = _load_diag("diag_m3.parquet")
     rng = np.random.default_rng(7)
     i3 = rng.choice(len(d3), N_PTS, replace=False)
     s = d3.iloc[i3]

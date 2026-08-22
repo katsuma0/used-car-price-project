@@ -12,10 +12,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    # guard: this workflow deploys the take-two report and must never run
+    # in the 2025 project's repo (where this branch is temporarily parked)
+    if: github.repository == 'katsuma0/linearregressioncarpriceanalysis'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

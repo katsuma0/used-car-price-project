@@ -106,9 +106,11 @@ def fig_correlations(df):
         for i in range(len(cols)):
             for j in range(len(cols)):
                 v = corr.iloc[i, j]
-                strong = abs(v) > 0.55
+                # pick label ink from the cell's actual luminance
+                r, g, b, _ = cmap((v + 1) / 2)
+                lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
                 ax.text(j, i, f"{v:+.2f}", ha="center", va="center", fontsize=9.5,
-                        color=(t["surface"] if strong else t["ink"]))
+                        color="#0b0b0b" if lum > 0.45 else "#ffffff")
         ax.grid(False)
         ax.tick_params(length=0)
         for spine in ax.spines.values():
@@ -128,15 +130,13 @@ def fig_boxcox():
     ll = np.array(bc["loglik"])
     ll = ll - ll.max()  # plot relative to max
     cut = bc["cut"] - max(bc["loglik"])
+    lo_ci, hi_ci = bc["ci"]
     for name, t in each_theme():
         fig, ax = plt.subplots(figsize=(8.2, 3.8))
         ax.plot(lam, ll, color=t["s1"])
-        inside = (ll >= cut)
-        ax.fill_between(lam[inside], ll[inside], cut, color=t["s1"], alpha=0.10)
-        ax.axhline(cut, color=t["baseline"], linewidth=1)
-        ax.annotate("95% interval", xy=(lam[inside][-1], cut), xytext=(10, 2),
-                    textcoords="offset points", color=t["ink2"], fontsize=9.5)
-        for x, lab in [(bc["mle"], f"$\\hat\\lambda$ = {bc['mle']:.2f}"),
+        for x, lab in [(bc["mle"],
+                        f"$\\hat\\lambda$ = {bc['mle']:.2f}\n"
+                        f"95% ci ({lo_ci:.3f}, {hi_ci:.3f})"),
                        (0.0, "$\\lambda$ = 0 (log)")]:
             ax.axvline(x, color=t["s2"] if x == 0 else t["ink"],
                        linewidth=1.2)
