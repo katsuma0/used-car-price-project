@@ -1,0 +1,74 @@
+[
+  {
+    "step": "raw listings",
+    "note": "Kaggle export, April-May 2021 snapshot",
+    "rows": 426880,
+    "removed": 0
+  },
+  {
+    "step": "de-duplicate reposts",
+    "note": "same year/make/model/price/odometer posted in several regions",
+    "rows": 255452,
+    "removed": 171428
+  },
+  {
+    "step": "price $1,000-$125,000",
+    "note": "removes placeholder $0 ads and data-entry errors",
+    "rows": 227408,
+    "removed": 28044
+  },
+  {
+    "step": "odometer 100-400,000 mi",
+    "note": "removes zero/blank readings and million-mile typos",
+    "rows": 221266,
+    "removed": 6142
+  },
+  {
+    "step": "model year 1996 or newer",
+    "note": "collector cars appreciate; out of scope for a depreciation model",
+    "rows": 206883,
+    "removed": 14383
+  },
+  {
+    "step": "fuel in gas/diesel/hybrid",
+    "note": "'other' fuel is unlabeled; EVs have no cylinder count and the 44 surviving 'electric' rows are mostly mislabeled gas cars",
+    "rows": 196891,
+    "removed": 9992
+  },
+  {
+    "step": "transmission automatic/manual",
+    "note": "'other' transmission is unlabeled, not a real category",
+    "rows": 187620,
+    "removed": 9271
+  },
+  {
+    "step": "title clean/rebuilt/salvage",
+    "note": "lien/missing/parts-only listings are not straightforward sales",
+    "rows": 183620,
+    "removed": 4000
+  },
+  {
+    "step": "known body type (no buses)",
+    "note": "unlabeled body types dropped; buses are not passenger cars",
+    "rows": 131882,
+    "removed": 51738
+  },
+  {
+    "step": "no motorcycles",
+    "note": "harley-davidson rows are motorcycles in a car dataset",
+    "rows": 131854,
+    "removed": 28
+  },
+  {
+    "step": "complete cases",
+    "note": "rows missing any modeling variable dropped",
+    "rows": 72147,
+    "removed": 59707
+  },
+  {
+    "step": "manufacturers with 100+ listings",
+    "note": "dropped: alfa-romeo (14), aston-martin (6), ferrari (7)",
+    "rows": 72120,
+    "removed": 27
+  }
+]

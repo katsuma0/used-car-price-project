@@ -1,0 +1,170 @@
+{
+  "test_metrics": {
+    "M1 dollar (2025 spec)": {
+      "rmse": 6587.467320314508,
+      "mae": 4265.304912721608,
+      "medae": 3032.2894304720394,
+      "mape": 58.18044437852389,
+      "r2": 0.6669337574054646
+    },
+    "M2 log(price) + drive": {
+      "rmse": 5805.5156809401715,
+      "mae": 3265.5139565307495,
+      "medae": 1868.3623393458183,
+      "mape": 33.69665740116011,
+      "r2": 0.7413126004548218
+    },
+    "M3 final (+ age^2)": {
+      "rmse": 6022.893439402953,
+      "mae": 3300.310157682838,
+      "medae": 1834.9486780780826,
+      "mape": 33.33452765794874,
+      "r2": 0.7215776921072563
+    }
+  },
+  "cv": {
+    "M1 dollar (2025 spec)": {
+      "rmse": 6503.334343538336,
+      "mae": 4235.501838472739,
+      "mape": 58.32565618417836,
+      "r2": 0.6686913091237484
+    },
+    "M2 log(price) + drive": {
+      "rmse": 5644.643629834916,
+      "mae": 3215.4263749653483,
+      "mape": 34.1152219768357,
+      "r2": 0.7503919290854256
+    },
+    "M3 final (+ age^2)": {
+      "rmse": 5887.410768951054,
+      "mae": 3249.5442135108747,
+      "mape": 33.71910034931471,
+      "r2": 0.7284892956115133
+    }
+  },
+  "log_r2_test_m3": 0.7761718567121739,
+  "prediction_intervals": {
+    "nominal": 0.95,
+    "empirical_coverage": 0.9532106907323846,
+    "median_width_ratio": 4.436132152917061,
+    "coverage_by_predicted_quartile": {
+      "q1 cheapest": 0.9344808439755691,
+      "q2": 0.9505830094392005,
+      "q3": 0.9558333333333333,
+      "q4 priciest": 0.9719522354901416
+    }
+  },
+  "smearing_factor": 1.0711723418835943,
+  "example_cars": [
+    {
+      "label": "2015 Toyota Corolla",
+      "actual": 10048,
+      "age": 10,
+      "odometer": 81822,
+      "cylinders": 4,
+      "manufacturer": "toyota",
+      "condition": "good",
+      "fuel": "gas",
+      "title_status": "clean",
+      "transmission": "automatic",
+      "type": "sedan",
+      "drive": "fwd",
+      "old_pred": 11236,
+      "old_err_pct": 11.823248407643312,
+      "pred": 8366.424998408766,
+      "pi_lo": 3708.9576268056935,
+      "pi_hi": 16447.855108367778,
+      "err_pct": 16.73541999991276,
+      "in_pi": true
+    },
+    {
+      "label": "2022 Toyota RAV4",
+      "actual": 20944,
+      "age": 3,
+      "odometer": 55910,
+      "cylinders": 4,
+      "manufacturer": "toyota",
+      "condition": "good",
+      "fuel": "gas",
+      "title_status": "clean",
+      "transmission": "automatic",
+      "type": "SUV",
+      "drive": "4wd",
+      "old_pred": 23754,
+      "old_err_pct": 13.416730328495035,
+      "pred": 26522.966355168966,
+      "pi_lo": 11757.383286259628,
+      "pi_hi": 52145.2569146605,
+      "err_pct": 26.63753989289995,
+      "in_pi": true
+    },
+    {
+      "label": "2009 Lexus IS F",
+      "actual": 29332,
+      "age": 16,
+      "odometer": 50952,
+      "cylinders": 8,
+      "manufacturer": "lexus",
+      "condition": "good",
+      "fuel": "gas",
+      "title_status": "clean",
+      "transmission": "automatic",
+      "type": "sedan",
+      "drive": "rwd",
+      "old_pred": 20299,
+      "old_err_pct": 30.795717987181238,
+      "pred": 12421.191415719397,
+      "pi_lo": 5504.664734528305,
+      "pi_hi": 24427.382611645025,
+      "err_pct": 57.653104405702315,
+      "in_pi": false
+    }
+  ],
+  "held_out_cars": [
+    {
+      "label": "2015 Toyota Corolla LE",
+      "year": 2015.0,
+      "model": "corolla le",
+      "price": 9990,
+      "odometer": 125224.0,
+      "condition": "excellent",
+      "age": 6.0,
+      "loo": false,
+      "pred": 12357.330071085013,
+      "pi_lo": 5478.257091563258,
+      "pi_hi": 24293.393429403954,
+      "err_pct": 23.696997708558683,
+      "in_pi": true
+    },
+    {
+      "label": "2017 Toyota RAV4",
+      "year": 2017.0,
+      "model": "rav4",
+      "price": 23991,
+      "odometer": 27210.0,
+      "condition": "excellent",
+      "age": 4.0,
+      "loo": false,
+      "pred": 30498.059197117513,
+      "pi_lo": 13519.883678987715,
+      "pi_hi": 59958.77482615304,
+      "err_pct": 27.12291774881211,
+      "in_pi": true
+    },
+    {
+      "label": "2008 Lexus IS F",
+      "year": 2008.0,
+      "model": "isf",
+      "price": 34999,
+      "odometer": 53000.0,
+      "condition": "excellent",
+      "age": 13.0,
+      "loo": true,
+      "pred": 17750.411549876244,
+      "pi_lo": 7866.7262499526405,
+      "pi_hi": 34906.61982252489,
+      "err_pct": 49.28308937433572,
+      "in_pi": false
+    }
+  ]
+}
