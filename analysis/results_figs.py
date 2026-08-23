@@ -112,6 +112,62 @@ def fig_key_effects(c):
                  (8.6, 7.6))
 
 
+STORY = {
+    "fuel: diesel": "diesel engine (vs gas)",
+    "type: offroad": "off-roader (vs sedan)",
+    "type: truck": "truck (vs sedan)",
+    "type: convertible": "convertible (vs sedan)",
+    "type: pickup": "pickup (vs sedan)",
+    "drive: 4wd": "four-wheel drive (vs front)",
+    "type: coupe": "coupe (vs sedan)",
+    "transmission: manual": "manual transmission",
+    "type: SUV": "suv (vs sedan)",
+    "cylinders": "each extra cylinder",
+    "odo10k": "every 10,000 miles",
+    "title_status: rebuilt": "rebuilt title",
+    "condition: fair": '"fair" condition (vs good)',
+}
+
+
+def fig_key_effects_story(c):
+    """A trimmed, larger-type version of the effects chart for the short
+    story page: the headline effects only, plain labels."""
+    rows = c[c["term"].isin(STORY)].copy()
+    rows["label"] = rows["term"].map(STORY)
+    # age enters through two terms; show the year-one effect directly
+    age = float(c.loc[c["term"] == "age", "beta"].iloc[0])
+    age2 = float(c.loc[c["term"] == "I(age ** 2)", "beta"].iloc[0])
+    yr1 = (np.exp(age + age2) - 1) * 100
+    rows = pd.concat([rows, pd.DataFrame([{
+        "label": "each year of age (when new)",
+        "pct_beta": yr1, "pct_ci_lo": yr1, "pct_ci_hi": yr1}])],
+        ignore_index=True)
+    rows = rows.sort_values("pct_beta")
+    for name, t in each_theme():
+        fig, ax = plt.subplots(figsize=(8.6, 5.6))
+        y = np.arange(len(rows))
+        pos = rows["pct_beta"] >= 0
+        colors = np.where(pos, t["s1"], t["neg"])
+        ax.hlines(y, rows["pct_ci_lo"], rows["pct_ci_hi"],
+                  color=colors, linewidth=2, alpha=0.55)
+        ax.scatter(rows["pct_beta"], y, s=58, c=colors, zorder=3,
+                   edgecolors=t["surface"], linewidths=1.5)
+        for yi, (_, r) in zip(y, rows.iterrows()):
+            off = 14 if r["pct_beta"] >= 0 else -14
+            ax.annotate(f"{r['pct_beta']:+.0f}%", xy=(r["pct_beta"], yi),
+                        xytext=(off, 0), textcoords="offset points",
+                        va="center", ha="left" if off > 0 else "right",
+                        color=t["ink"], fontsize=10)
+        ax.axvline(0, color=t["baseline"], linewidth=1)
+        ax.set_yticks(y, rows["label"], fontsize=11)
+        ax.xaxis.set_major_formatter(mtick.PercentFormatter())
+        ax.set_xlabel("effect on asking price, everything else held equal")
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(length=0)
+        ax.margins(y=0.03, x=0.12)
+        save(fig, name, "15-key-effects-story")
+
+
 def fig_brand_effects(c):
     rows = c[c["term"].str.startswith("manufacturer")].copy()
     rows["label"] = rows["term"].str.replace("manufacturer: ", "")
@@ -213,6 +269,7 @@ def main():
     c = load_coefs()
     fig_actual_vs_predicted()
     fig_key_effects(c)
+    fig_key_effects_story(c)
     fig_brand_effects(c)
     fig_model_comparison()
     fig_depreciation_curve()
