@@ -1,34 +1,34 @@
 {
-  "n": 72120,
-  "n_manufacturers": 34,
-  "price_median": 9000.0,
-  "price_mean": 12857.37145036051,
-  "price_skew": 2.456274213818329,
-  "log_price_skew": -0.02880624182566779,
-  "age_median": 11.0,
-  "odometer_median": 119000.0,
-  "share_over_44500": 0.023835274542429286,
+  "n": 127197,
+  "n_manufacturers": 35,
+  "price_median": 11900.0,
+  "price_mean": 15708.904557497426,
+  "price_skew": 2.0132299230470663,
+  "log_price_skew": -0.17654322070461534,
+  "age_median": 9.0,
+  "odometer_median": 106000.0,
+  "share_over_44500": 0.041313867465427645,
   "corr_price": {
-    "age": -0.549,
-    "odometer": -0.482,
-    "cylinders": 0.28
+    "age": -0.586,
+    "odometer": -0.533,
+    "cylinders_num": 0.266
   },
   "corr_log_price": {
-    "age": -0.629,
-    "odometer": -0.529,
-    "cylinders": 0.242
+    "age": -0.678,
+    "odometer": -0.589,
+    "cylinders_num": 0.216
   },
   "median_by_type": {
-    "mini-van": 6450.0,
-    "hatchback": 6995.0,
-    "sedan": 6999.0,
-    "wagon": 7992.0,
-    "coupe": 9000.0,
-    "SUV": 9995.0,
-    "convertible": 10950.0,
-    "van": 11500.0,
+    "mini-van": 6900.0,
+    "hatchback": 7995.0,
+    "sedan": 8500.0,
+    "wagon": 10800.0,
+    "coupe": 11999.0,
+    "convertible": 12500.0,
+    "SUV": 12980.0,
+    "van": 12981.0,
     "offroad": 14000.0,
-    "pickup": 14994.0,
-    "truck": 17390.0
+    "pickup": 20990.0,
+    "truck": 21990.0
   }
 }

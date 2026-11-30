@@ -20,6 +20,20 @@
       "medae": 1834.9486780780826,
       "mape": 33.33452765794874,
       "r2": 0.7215776921072563
+    },
+    "M4 (same held-out listings as M3)": {
+      "rmse": 5758.400366399466,
+      "mae": 3192.220719927888,
+      "medae": 1800.8772481655506,
+      "mape": 32.6126868493791,
+      "r2": 0.7454943757740858
+    },
+    "M4 (full expanded test set)": {
+      "rmse": 6605.4219748610585,
+      "mae": 3774.815847883817,
+      "medae": 2097.5282326199867,
+      "mape": 31.99504885317212,
+      "r2": 0.7573149433633051
     }
   },
   "cv": {
@@ -40,28 +54,39 @@
       "mae": 3249.5442135108747,
       "mape": 33.71910034931471,
       "r2": 0.7284892956115133
+    },
+    "M4 expanded data + state": {
+      "rmse": 6562.543398164332,
+      "mae": 3748.133987490199,
+      "mape": 32.851644354005174,
+      "r2": 0.7544113599502377
     }
   },
-  "log_r2_test_m3": 0.7761718567121739,
+  "log_r2": {
+    "M3 on legacy test": 0.7761718567121739,
+    "M4 on legacy test": 0.7798603258809892,
+    "M4 on expanded test": 0.8055370169662068
+  },
   "prediction_intervals": {
     "nominal": 0.95,
-    "empirical_coverage": 0.9532106907323846,
-    "median_width_ratio": 4.436132152917061,
+    "empirical_coverage": 0.9532964863797868,
+    "median_width_ratio": 4.212766647046619,
     "coverage_by_predicted_quartile": {
-      "q1 cheapest": 0.9344808439755691,
-      "q2": 0.9505830094392005,
-      "q3": 0.9558333333333333,
-      "q4 priciest": 0.9719522354901416
+      "q1 cheapest": 0.9212063792831202,
+      "q2": 0.9486734049273531,
+      "q3": 0.9633607075173721,
+      "q4 priciest": 0.9799463129638402
     }
   },
-  "smearing_factor": 1.0711723418835943,
+  "smearing_factor": 1.0651321546283796,
+  "avg_state_adjustment": -0.06609373460887176,
   "example_cars": [
     {
       "label": "2015 Toyota Corolla",
       "actual": 10048,
       "age": 10,
       "odometer": 81822,
-      "cylinders": 4,
+      "cylinders_cat": "4",
       "manufacturer": "toyota",
       "condition": "good",
       "fuel": "gas",
@@ -69,12 +94,13 @@
       "transmission": "automatic",
       "type": "sedan",
       "drive": "fwd",
+      "state": "ca",
       "old_pred": 11236,
       "old_err_pct": 11.823248407643312,
-      "pred": 8366.424998408766,
-      "pi_lo": 3708.9576268056935,
-      "pi_hi": 16447.855108367778,
-      "err_pct": 16.73541999991276,
+      "pred": 8380.539425137513,
+      "pi_lo": 3834.2045202345103,
+      "pi_hi": 16145.878538856054,
+      "err_pct": 16.59494998867921,
       "in_pi": true
     },
     {
@@ -82,7 +108,7 @@
       "actual": 20944,
       "age": 3,
       "odometer": 55910,
-      "cylinders": 4,
+      "cylinders_cat": "4",
       "manufacturer": "toyota",
       "condition": "good",
       "fuel": "gas",
@@ -90,12 +116,13 @@
       "transmission": "automatic",
       "type": "SUV",
       "drive": "4wd",
+      "state": "ca",
       "old_pred": 23754,
       "old_err_pct": 13.416730328495035,
-      "pred": 26522.966355168966,
-      "pi_lo": 11757.383286259628,
-      "pi_hi": 52145.2569146605,
-      "err_pct": 26.63753989289995,
+      "pred": 25431.462961517344,
+      "pi_lo": 11634.902559953422,
+      "pi_hi": 48997.38997462752,
+      "err_pct": 21.426007264693197,
       "in_pi": true
     },
     {
@@ -103,7 +130,7 @@
       "actual": 29332,
       "age": 16,
       "odometer": 50952,
-      "cylinders": 8,
+      "cylinders_cat": "8",
       "manufacturer": "lexus",
       "condition": "good",
       "fuel": "gas",
@@ -111,12 +138,13 @@
       "transmission": "automatic",
       "type": "sedan",
       "drive": "rwd",
+      "state": "ca",
       "old_pred": 20299,
       "old_err_pct": 30.795717987181238,
-      "pred": 12421.191415719397,
-      "pi_lo": 5504.664734528305,
-      "pi_hi": 24427.382611645025,
-      "err_pct": 57.653104405702315,
+      "pred": 12337.870738315944,
+      "pi_lo": 5643.731793669904,
+      "pi_hi": 23774.263621810052,
+      "err_pct": 57.93716508142662,
       "in_pi": false
     }
   ],
@@ -130,10 +158,10 @@
       "condition": "excellent",
       "age": 6.0,
       "loo": false,
-      "pred": 12357.330071085013,
-      "pi_lo": 5478.257091563258,
-      "pi_hi": 24293.393429403954,
-      "err_pct": 23.696997708558683,
+      "pred": 12908.593195182926,
+      "pi_lo": 5904.274578976908,
+      "pi_hi": 24876.214435631693,
+      "err_pct": 29.215147098928192,
       "in_pi": true
     },
     {
@@ -145,10 +173,10 @@
       "condition": "excellent",
       "age": 4.0,
       "loo": false,
-      "pred": 30498.059197117513,
-      "pi_lo": 13519.883678987715,
-      "pi_hi": 59958.77482615304,
-      "err_pct": 27.12291774881211,
+      "pred": 31473.292082054388,
+      "pi_lo": 14398.11163607083,
+      "pi_hi": 60641.762708261835,
+      "err_pct": 31.18791247573835,
       "in_pi": true
     },
     {
@@ -160,11 +188,11 @@
       "condition": "excellent",
       "age": 13.0,
       "loo": true,
-      "pred": 17750.411549876244,
-      "pi_lo": 7866.7262499526405,
-      "pi_hi": 34906.61982252489,
-      "err_pct": 49.28308937433572,
-      "in_pi": false
+      "pred": 19659.4110292119,
+      "pi_lo": 8992.43364406428,
+      "pi_hi": 37884.19496928664,
+      "err_pct": 43.82864930651761,
+      "in_pi": true
     }
   ]
 }

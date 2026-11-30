@@ -42,8 +42,8 @@ YEAR_MIN = 1996
 MIN_PER_MANUFACTURER = 100
 
 MODEL_VARS = [
-    "price", "year", "manufacturer", "condition", "cylinders", "fuel",
-    "odometer", "title_status", "transmission", "type", "drive",
+    "price", "year", "manufacturer", "fuel", "odometer", "title_status",
+    "transmission", "type", "state",
 ]
 
 
@@ -96,18 +96,25 @@ def main():
     ).dt.year.fillna(2021)
     df = df.assign(age=(posting_year - df["year"]).clip(lower=0))
 
-    # 6. Cylinders to numeric ('6 cylinders' -> 6; 'other' -> missing).
+    # 6. Cylinders: numeric ('6 cylinders' -> 6; 'other' -> missing) for
+    # the legacy models, and a categorical version where missing becomes
+    # an explicit 'not stated' level, so those listings stay in the data.
+    cyl_num = pd.to_numeric(
+        df["cylinders"].str.extract(r"(\d+)", expand=False), errors="coerce")
     df = df.assign(
-        cylinders=pd.to_numeric(
-            df["cylinders"].str.extract(r"(\d+)", expand=False), errors="coerce")
+        cylinders_num=cyl_num,
+        cylinders_cat=cyl_num.map(
+            lambda v: ("not stated" if pd.isna(v)
+                       else "10 or more" if v >= 10 else str(int(v))),
+        ),
     )
 
     # 7. Category scope: levels that carry meaning for a passenger-vehicle
-    # price model.
-    df = df[df["fuel"].isin(["gas", "diesel", "hybrid"])]
-    record("fuel in gas/diesel/hybrid",
-           "'other' fuel is unlabeled; EVs have no cylinder count and the "
-           "44 surviving 'electric' rows are mostly mislabeled gas cars", df)
+    # price model. Electric is back in scope: EVs were only excluded when
+    # a cylinder count was mandatory, and 'not stated' cylinders fixes that.
+    df = df[df["fuel"].isin(["gas", "diesel", "hybrid", "electric"])]
+    record("fuel in gas/diesel/hybrid/electric",
+           "'other' fuel is unlabeled, not a real category", df)
 
     df = df[df["transmission"].isin(["automatic", "manual"])]
     record("transmission automatic/manual",
@@ -128,10 +135,21 @@ def main():
     # 'land rover' and 'rover' are the same brand in this export.
     df = df.assign(manufacturer=df["manufacturer"].replace({"land rover": "rover"}))
 
-    # 8. Complete cases on the modeling variables.
+    # 8. Keep listings that are missing condition, drive wheels or the
+    # cylinder count: those become explicit 'not stated' levels instead of
+    # dropped rows. A legacy flag marks the strict complete-case subset the
+    # earlier models (M1-M3) were fit on, so they stay reproducible.
+    df = df.assign(
+        complete_case=(df["condition"].notna() & df["drive"].notna()
+                       & df["cylinders_num"].notna()
+                       & (df["fuel"] != "electric")),
+        condition=df["condition"].fillna("not stated"),
+        drive=df["drive"].fillna("not stated"),
+    )
     df = df.dropna(subset=MODEL_VARS)
-    record("complete cases",
-           "rows missing any modeling variable dropped", df)
+    record("required fields present",
+           "price, year, brand, odometer, fuel, title, transmission, body "
+           "type; condition/drive/cylinders may be 'not stated'", df)
 
     # 9. Manufacturers with too few listings to estimate a brand effect.
     counts = df["manufacturer"].value_counts()
@@ -149,11 +167,16 @@ def main():
     with open(RESULTS / "attrition.json", "w") as f:
         json.dump(steps, f, indent=2)
 
-    print(f"clean rows: {len(df):,}")
+    print(f"clean rows: {len(df):,}  (complete-case subset: {int(df['complete_case'].sum()):,})")
     print(pd.DataFrame(steps).to_string(index=False))
     print("\nmanufacturers:", df["manufacturer"].nunique())
     print("age range:", df["age"].min(), "-", df["age"].max())
-    print(df[MODEL_VARS + ["age"]].describe(include="all").to_string())
+    print("fuel:", df["fuel"].value_counts().to_dict())
+    print("cylinders_cat:", df["cylinders_cat"].value_counts().to_dict())
+    print("condition:", df["condition"].value_counts().to_dict())
+    print("drive:", df["drive"].value_counts().to_dict())
+    print("states:", df["state"].nunique(), "min state n:",
+          int(df["state"].value_counts().min()))
     return df
 
 
