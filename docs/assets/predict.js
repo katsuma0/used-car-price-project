@@ -1,42 +1,58 @@
-/* The interactive predictor UI. Fetches data/predictor.json, builds the
- * form, and prices the car with CarPricer (assets/pricer.js) on every
- * change. All math runs in the page; there is no server. */
+/* The interactive predictor UI: tap-to-choose buttons for every category,
+ * sliders for model year and kilometres, price shown in Canadian dollars.
+ * Fetches data/predictor.json and prices the car with CarPricer
+ * (assets/pricer.js) on every change. All math runs in the page.
+ *
+ * Unit handling: the model was fit on US listings in miles and US dollars.
+ * Kilometres are converted to miles before pricing, and the result is
+ * converted to CAD at the spring-2021 exchange rate (the same months the
+ * listings were posted), so the number stays a 2021 asking price. The
+ * model has US state effects; the page always prices at the
+ * training-weighted average state. */
 (function () {
     "use strict";
 
-    var LABELS = {
-        manufacturer: "brand",
-        type: "body type",
-        cylinders_cat: "cylinders",
-        fuel: "fuel",
-        condition: "condition",
-        title_status: "title",
-        transmission: "transmission",
-        drive: "drive wheels",
-        state: "state",
-    };
-    var LEVEL_LABELS = {
-        cylinders_cat: function (lv) {
-            return lv === "not stated" ? "not sure" : lv + " cylinders";
-        },
-        drive: function (lv) {
-            return {"4wd": "four-wheel / all-wheel", "fwd": "front-wheel",
-                    "rwd": "rear-wheel", "not stated": "not sure"}[lv] || lv;
-        },
-        condition: function (lv) {
-            return lv === "not stated" ? "not sure" : lv;
-        },
-        title_status: function (lv) { return lv + " title"; },
-    };
+    var KM_PER_MILE = 1.609344;
+    var USD_TO_CAD = 1.23;          // bank of canada avg, apr-may 2021
+    var KM_MIN = 0, KM_MAX = 640000; // model trained on 100-400,000 miles
+    var BRANDS_SHOWN = 12;
+
+    var GROUPS = [
+        { v: "manufacturer", label: "brand" },
+        { v: "type", label: "body type",
+          order: ["sedan", "SUV", "hatchback", "coupe", "wagon", "convertible",
+                  "mini-van", "van", "pickup", "truck", "offroad"],
+          text: { "SUV": "suv", "mini-van": "minivan", "offroad": "off-roader" } },
+        { v: "fuel", label: "fuel",
+          order: ["gas", "hybrid", "electric", "diesel"] },
+        { v: "transmission", label: "transmission",
+          order: ["automatic", "manual"] },
+        { v: "drive", label: "drive wheels",
+          order: ["fwd", "rwd", "4wd", "not stated"],
+          text: { "fwd": "front", "rwd": "rear", "4wd": "4x4 / awd",
+                  "not stated": "not sure" } },
+        { v: "cylinders_cat", label: "cylinders",
+          order: ["3", "4", "5", "6", "8", "10 or more", "not stated"],
+          text: { "10 or more": "10+", "not stated": "not sure" },
+          hint: "electric car? pick “not sure”." },
+        { v: "condition", label: "condition",
+          order: ["new", "like new", "excellent", "good", "fair", "salvage",
+                  "not stated"],
+          text: { "not stated": "not sure" } },
+        { v: "title_status", label: "title history",
+          order: ["clean", "rebuilt", "salvage"] },
+    ];
     var DEFAULTS = {
-        manufacturer: "toyota", type: "sedan", cylinders_cat: "4",
-        fuel: "gas", condition: "good", title_status: "clean",
-        transmission: "automatic", drive: "not stated",
+        manufacturer: "toyota", type: "sedan", fuel: "gas",
+        transmission: "automatic", drive: "fwd", cylinders_cat: "4",
+        condition: "good", title_status: "clean",
     };
 
-    var fmt = function (v) {
-        return "$" + Math.round(v).toLocaleString("en-US");
-    };
+    // usd -> cad, rounded to the nearest $50 (the model isn't more precise)
+    function cad(v) {
+        return "$" + (Math.round(v * USD_TO_CAD / 50) * 50).toLocaleString("en-CA");
+    }
+    function kmText(n) { return n.toLocaleString("en-CA") + " km"; }
 
     function el(tag, attrs, parent) {
         var e = document.createElement(tag);
@@ -48,86 +64,113 @@
         return e;
     }
 
-    function field(form, id, labelText) {
-        var wrap = el("div", { "class": "p-field" }, form);
-        el("label", { "for": "p-" + id, text: labelText }, wrap);
-        return wrap;
+    // one row of tap-to-choose buttons: native radios, so keyboard and
+    // screen readers work without any extra code
+    function chipGroup(form, g, levels, state) {
+        var fs = el("fieldset", { "class": "p-group" }, form);
+        el("legend", { text: g.label }, fs);
+        var row = el("div", { "class": "p-chips" }, fs);
+        levels.forEach(function (lv, i) {
+            var id = "p-" + g.v + "-" + i;
+            var input = el("input", { type: "radio", name: g.v, id: id,
+                                      value: lv }, row);
+            if (lv === state[g.v]) input.checked = true;
+            var lab = el("label", { "for": id,
+                                    text: (g.text && g.text[lv]) || lv }, row);
+            if (g.v === "manufacturer" && i >= BRANDS_SHOWN) {
+                input.classList.add("p-extra");
+                lab.classList.add("p-extra");
+            }
+        });
+        if (g.v === "manufacturer" && levels.length > BRANDS_SHOWN) {
+            var more = el("button", { type: "button", "class": "p-more",
+                                      "aria-expanded": "false",
+                text: "+ " + (levels.length - BRANDS_SHOWN) + " more brands" }, fs);
+            more.addEventListener("click", function () {
+                var open = fs.classList.toggle("p-open");
+                more.setAttribute("aria-expanded", String(open));
+                more.textContent = open ? "fewer brands"
+                    : "+ " + (levels.length - BRANDS_SHOWN) + " more brands";
+            });
+        }
+        if (g.hint) el("p", { "class": "p-hint", text: g.hint }, fs);
+    }
+
+    function slider(form, id, label, min, max, step, value, fmt) {
+        var fs = el("div", { "class": "p-group p-slider" }, form);
+        var head = el("div", { "class": "p-slider-head" }, fs);
+        el("label", { "for": id, text: label }, head);
+        var out = el("output", { "for": id, "class": "p-slider-val" }, head);
+        var input = el("input", { type: "range", id: id, min: String(min),
+                                  max: String(max), step: String(step),
+                                  value: String(value) }, fs);
+        var show = function () { out.textContent = fmt(Number(input.value)); };
+        input.addEventListener("input", show);
+        show();
+        return input;
     }
 
     function build(root, bundle) {
         root.textContent = "";
-        var form = el("div", { "class": "p-grid" }, root);
 
-        // model year + odometer
-        var wrap = field(form, "year", "model year");
-        var yearSel = el("select", { id: "p-year" }, wrap);
-        for (var y = 2022; y >= 1996; y--) {
-            el("option", { value: String(y), text: String(y) }, yearSel);
-        }
-        yearSel.value = "2015";
+        // the answer sits on top and stays in view while choosing
+        var result = el("div", { "class": "p-result", "aria-live": "polite" }, root);
+        el("div", { "class": "p-result-label", text: "estimated asking price" }, result);
+        var hero = el("div", { "class": "p-price" }, result);
+        var range = el("div", { "class": "p-range" }, result);
 
-        wrap = field(form, "odo", "odometer (miles)");
-        var odo = el("input", {
-            id: "p-odo", type: "number", min: "100", max: "400000",
-            step: "1000", value: "90000", inputmode: "numeric",
-        }, wrap);
+        var form = el("form", { "class": "p-form" }, root);
+        form.addEventListener("submit", function (e) { e.preventDefault(); });
 
-        var selects = {};
-        Object.keys(LABELS).forEach(function (v) {
-            var w = field(form, v, LABELS[v]);
-            var sel = el("select", { id: "p-" + v }, w);
-            if (v === "state") {
-                el("option", { value: "__avg__", text: "anywhere in the us" }, sel);
-                bundle.level_order.state.forEach(function (lv) {
-                    el("option", { value: lv,
-                                   text: bundle.state_names[lv] || lv }, sel);
-                });
-                sel.value = "__avg__";
-            } else {
-                var lab = LEVEL_LABELS[v] || function (x) { return x; };
-                bundle.level_order[v].forEach(function (lv) {
-                    el("option", { value: lv, text: lab(lv) }, sel);
-                });
-                sel.value = DEFAULTS[v];
-            }
-            selects[v] = sel;
+        var year = slider(form, "p-year", "model year", 1996, 2022, 1, 2015,
+                          String);
+        var km = slider(form, "p-km", "odometer", KM_MIN, KM_MAX, 5000, 145000,
+                        kmText);
+
+        var state = {};
+        GROUPS.forEach(function (g) {
+            var available = bundle.level_order[g.v];
+            var levels = g.order
+                ? g.order.filter(function (lv) { return available.indexOf(lv) >= 0; })
+                : available.slice();
+            state[g.v] = DEFAULTS[g.v];
+            chipGroup(form, g, levels, state);
         });
 
-        var result = el("div", { "class": "p-result" }, root);
-        var hero = el("div", { "class": "p-price", "aria-live": "polite" }, result);
-        var range = el("div", { "class": "p-range" }, result);
-        var note = el("div", { "class": "p-note" }, result);
+        var note = el("p", { "class": "p-note" }, root);
+        note.textContent = "prices in canadian dollars. the model learned from "
+            + bundle.meta.trained_on + ", so this is what a us seller asked "
+            + "in 2021, converted at that spring's exchange rate (1 usd = "
+            + USD_TO_CAD + " cad). canadian dealers usually ask more.";
 
         function update() {
-            var odoVal = Math.min(400000, Math.max(100, Number(odo.value) || 0));
-            var inputs = {
-                age: Math.max(0, bundle.meta.posting_year - Number(yearSel.value)),
-                odo10k: odoVal / 10000,
-            };
-            Object.keys(selects).forEach(function (v) {
-                inputs[v] = selects[v].value;
+            GROUPS.forEach(function (g) {
+                var c = form.querySelector('input[name="' + g.v + '"]:checked');
+                if (c) state[g.v] = c.value;
             });
+            // keep a chosen hidden brand visible
+            var picked = form.querySelector('input[name="manufacturer"]:checked');
+            if (picked && picked.classList.contains("p-extra")) {
+                var fs = picked.closest("fieldset");
+                if (!fs.classList.contains("p-open")) {
+                    fs.querySelector(".p-more").click();
+                }
+            }
+            var miles = Math.max(100, Number(km.value) / KM_PER_MILE);
+            var inputs = {
+                age: Math.max(0, bundle.meta.posting_year - Number(year.value)),
+                odo10k: Math.min(400000, miles) / 10000,
+                state: "__avg__",
+            };
+            for (var k in state) inputs[k] = state[k];
             var out = window.CarPricer.price(bundle, inputs);
-            hero.textContent = fmt(out.price);
-            range.textContent = "likely between " + fmt(out.lo) + " and "
-                + fmt(out.hi) + " (95% range)";
-            var msgs = ["asking prices in the spring-2021 market, from "
-                        + bundle.meta.trained_on + "."];
-            if (Number(odo.value) > 400000 || (Number(odo.value) || 0) < 100) {
-                msgs.push("odometer clamped to the 100–400,000 mile range "
-                          + "the model trained on.");
-            }
-            if (out.price > bundle.meta.price_window[1]
-                    || out.price < bundle.meta.price_window[0]) {
-                msgs.push("this one lands outside the $1,000–$125,000 "
-                          + "window of the training listings, so take the "
-                          + "number with extra salt.");
-            }
-            note.textContent = msgs.join(" ");
+            hero.textContent = cad(out.price);
+            range.textContent = "likely between " + cad(out.lo) + " and "
+                + cad(out.hi);
         }
 
-        root.addEventListener("change", update);
-        odo.addEventListener("input", update);
+        form.addEventListener("change", update);
+        form.addEventListener("input", update);
         update();
     }
 
@@ -141,9 +184,8 @@
             })
             .then(function (bundle) { build(root, bundle); })
             .catch(function (err) {
-                root.textContent = "the predictor could not load ("
-                    + err.message + ") — the write-up below works fine "
-                    + "without it.";
+                root.textContent = "the price calculator could not load ("
+                    + err.message + ").";
             });
     }
 

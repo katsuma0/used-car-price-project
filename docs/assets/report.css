@@ -108,44 +108,93 @@ pre {
 /* ---------------------------------------------------------- predictor */
 .predictor {
   border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 16px 16px 14px;
+  border-radius: 10px;
+  padding: 0 16px 14px;
   margin: 1.2rem 0 1.6rem;
 }
-.p-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 10px 14px;
-  margin-bottom: 4px;
-}
-.p-field label {
-  display: block;
-  color: var(--ink-2);
-  font-size: 0.8rem;
-  margin-bottom: 3px;
-}
-.p-field select, .p-field input {
-  width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 6px 8px;
-  text-transform: lowercase;
-}
-.p-field select:focus-visible, .p-field input:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 1px;
-}
+/* the answer stays pinned while you scroll through the choices */
 .p-result {
-  border-top: 1px solid var(--rule);
-  margin-top: 14px;
-  padding-top: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  margin: 0 -16px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 10px 10px 0 0;
 }
-.p-price { font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
-.p-range { margin-top: 2px; }
-.p-note { color: var(--ink-2); font-size: 0.8rem; margin-top: 6px; }
+.p-result-label { color: var(--ink-2); font-size: 0.8rem; }
+.p-price { font-size: 2.3rem; font-weight: 700; line-height: 1.15; }
+.p-range { color: var(--ink-2); font-size: 0.9rem; }
+.p-form { margin-top: 4px; }
+.p-group { border: 0; margin: 20px 0 0; padding: 0; min-width: 0; }
+.p-group legend, .p-slider-head label {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* chips: real radio inputs, visually hidden, with the label as the button */
+.p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-chips input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.p-chips label {
+  display: inline-block;
+  padding: 7px 13px;
+  min-height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg);
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+.p-chips label:hover { border-color: var(--ink-2); }
+.p-chips input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.p-chips input:focus-visible + label {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.p-extra { display: none !important; }
+.p-open .p-extra { display: inline-block !important; }
+.p-open input.p-extra { display: block !important; }
+.p-more {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.85rem;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+.p-more:hover { text-decoration: underline; }
+.p-hint { color: var(--ink-2); font-size: 0.8rem; margin: 6px 0 0; }
+/* sliders */
+.p-slider-head { display: flex; justify-content: space-between; align-items: baseline; }
+.p-slider-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.p-slider input[type="range"] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.p-note { color: var(--ink-2); font-size: 0.8rem; margin: 14px 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .p-chips label { transition: none; }
+}
 
 
 /* ------------------------------------------------------------ figures */

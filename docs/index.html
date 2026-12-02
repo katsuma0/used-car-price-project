@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="what should a used car cost? price one yourself with an interactive linear regression built from 127,197 craigslist listings — then see how the model works and where it fails.">
-    <meta property="og:title" content="linear regression car price analysis">
-    <meta property="og:description" content="what should a used car cost? price one yourself with an interactive linear regression built from 127,197 craigslist listings — then see how the model works and where it fails.">
-    <meta property="og:type" content="article">
+    <meta name="description" content="price a used car: tap through a few choices and a linear regression trained on 127,197 listings estimates its asking price in canadian dollars.">
+    <meta property="og:title" content="used car price calculator">
+    <meta property="og:description" content="price a used car: tap through a few choices and a linear regression trained on 127,197 listings estimates its asking price in canadian dollars.">
+    <meta property="og:type" content="website">
     <meta property="og:url" content="https://katsuma.ca/projects/linearregressioncarpriceanalysis/">
     <meta property="og:image" content="https://katsuma.ca/projects/linearregressioncarpriceanalysis/figures/light/09-actual-vs-predicted.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://katsuma.ca/projects/linearregressioncarpriceanalysis/">
-    <title>linear regression car price analysis · katsuma onishi</title>
+    <title>used car price calculator · katsuma onishi</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="assets/report.css">
     <script src="assets/pricer.js" defer></script>
@@ -32,96 +32,29 @@
 
 <main class="page">
 
-<h1>Analyzing and Predicting Used Car Prices, Take Two</h1>
-<p class="meta">project · updated november 2026 · python, statsmodels · <a href="technical.html">full technical write-up</a> · <a href="https://github.com/katsuma0/used-car-price-project">source on github</a> · <a href="https://katsuma0.github.io/used-car-price-project/">the 2025 version</a></p>
-
-<p class="lead">what should a used car cost? i built a linear regression from 127,197 craigslist listings to find out (80% to train, 20% held out to keep it honest) — <a href="https://katsuma0.github.io/used-car-price-project/">my first stats project</a>, redone with the full toolkit from my mcmaster degree, and now with 76% more data than the first rebuild. describe a car below and the model prices it, right in this page. the <a href="technical.html">full technical write-up</a> has every test and assumption for the curious.</p>
-
-<div class="tiles">
-    <div class="tile">
-        <div class="t-label">listings modeled</div>
-        <div class="t-value">127,197</div>
-        <div class="t-note up">76% more than the first rebuild</div>
-    </div>
-    <div class="tile">
-        <div class="t-label">r² (held-out, log price)</div>
-        <div class="t-value">0.81</div>
-        <div class="t-note up">was 0.78 · 2025 version: 0.69</div>
-    </div>
-    <div class="tile">
-        <div class="t-label">typical miss</div>
-        <div class="t-value">$1,801</div>
-        <div class="t-note up">2025 spec on the same cars: $3,032</div>
-    </div>
-    <div class="tile">
-        <div class="t-label">dream car verdict</div>
-        <div class="t-value">in range</div>
-        <div class="t-note">barely — see the road test</div>
-    </div>
-</div>
+<h1>Used Car Price Calculator</h1>
+<p class="meta">project · updated december 2026 · python, statsmodels · <a href="technical.html">full write-up</a> · <a href="https://github.com/katsuma0/used-car-price-project">source</a></p>
 
 <h2 id="price">price a car</h2>
 
-<p>every control below is a variable in the regression; the price updates as you change them. "not sure" is a real option — the model learned from thousands of listings that leave those fields blank too.</p>
-
 <div id="predictor" class="predictor">
-    the predictor needs javascript. without it, the write-up below still
-    tells you everything the model knows.
+    the calculator needs javascript turned on.
 </div>
-<p class="tbl-note">the model knows nothing newer than its data: these are craigslist <em>asking</em> prices from april–may 2021, the start of the wildest used-car market in memory. treat the output as "what sellers asked then", not a 2026 appraisal.</p>
 
-<h2 id="how">how it works</h2>
-
-<p>the model is a linear regression on the logarithm of price, so it thinks in percentages: each year of age, each 10,000 miles, each badge and body type moves the price by a percent, not a fixed dollar amount. that one choice — made formally, with a box-cox test — is most of the magic. everything the model believes fits in one chart:</p>
-
-<figure>
-    <picture>
-        <source media="print" srcset="figures/light/15-key-effects-story.png">
-        <source media="(prefers-color-scheme: dark)" srcset="figures/dark/15-key-effects-story.png">
-        <img src="figures/light/15-key-effects-story.png" alt="chart of price effects: off-roader plus 78 percent, diesel plus 72, pickup plus 60, 8 cylinders plus 45, down through minus 10 percent per year of age, minus 17 for a rebuilt title and minus 39 for fair condition" width="1869" height="1010">
-    </picture>
-    <figcaption><strong>blue raises the price, red lowers it, everything else held equal.</strong> capability sells: diesels, off-roaders and pickups carry the biggest premiums. brands stack on top — the same car asks +148% as a tesla, +113% as a porsche, +55% as a lexus versus a ford — and location matters too: the identical car asks about 20% less in connecticut than in oregon.</figcaption>
-</figure>
-
-<h2 id="good">how good is it</h2>
-
-<p>the model never gets graded on its homework: i trained it on 80% of the listings and scored it on 25,330 it had never seen. its typical miss is $1,801 on the same held-out cars where the 2025 spec missed by $3,032 — and adding the extra data improved every single metric. the 95% ranges it quotes are honest, too: they caught the true price 95.3% of the time.</p>
-
-<figure>
-    <picture>
-        <source media="print" srcset="figures/light/09-actual-vs-predicted.png">
-        <source media="(prefers-color-scheme: dark)" srcset="figures/dark/09-actual-vs-predicted.png">
-        <img src="figures/light/09-actual-vs-predicted.png" alt="predicted versus actual price for over 25 thousand unseen listings, hugging the diagonal line from 1 thousand to over 100 thousand dollars" width="1256" height="1048">
-    </picture>
-    <figcaption><strong>on cars it never saw, predictions hug the "perfect" line</strong> — from $1,000 beaters to $100,000+ trucks.</figcaption>
-</figure>
-
-<h2 id="cars">the road test: my dream car, three times</h2>
-
-<p>the fun test is real cars: a corolla, a rav4, and the lexus is f i daydream about, scored against 2021 listings the model never fit and against the 2025 autotrader ads from the original project. the everyday cars behave. the is f is still the hard case — the model prices it like any 13-year-old lexus v8 (44% under its real ask), because the 500-horsepower badge lives in a column the regression doesn't use. but with 76% more data, its uncertainty band finally tells the truth: the real price now sits <em>inside</em> the 95% range, if only just.</p>
-
-<figure>
-    <picture>
-        <source media="print" srcset="figures/light/14-example-cars.png">
-        <source media="(prefers-color-scheme: dark)" srcset="figures/dark/14-example-cars.png">
-        <img src="figures/light/14-example-cars.png" alt="six cars with predictions, actual prices and 95 percent ranges; five actuals fall inside their ranges including the 2008 lexus is f, and only the 2025 autotrader is f sits above its range" width="1778" height="913">
-    </picture>
-    <figcaption><strong>blue dot = prediction, orange diamond = real asking price, gray band = 95% range.</strong> five of six land in range; the one miss is the is f priced four years and one market frenzy later.</figcaption>
-</figure>
-
-<h2 id="summary">what i learned</h2>
+<h2 id="summary">summary</h2>
 
 <ul>
-    <li><strong>more data beats a cleverer model.</strong> letting "not stated" be an answer, bringing electric cars back, and adding state effects grew the data 76% and improved every held-out metric — r² 0.78 → 0.81 and the typical miss $1,835 → $1,801 on identical cars.</li>
-    <li><strong>fix the scale, not the data.</strong> thinking in percentages instead of deleting expensive listings is why one model can price a $1,000 beater and a $100,000 truck.</li>
-    <li><strong>a prediction should admit what it doesn't know.</strong> the ranges above provably hold 95% of the time — and the predictor hands you the range, not just the number.</li>
+    <li><strong>what it is.</strong> a linear regression i built from 127,197 used-car listings, redoing <a href="https://katsuma0.github.io/used-car-price-project/">my first stats project</a> with what i learned in my mcmaster stats degree.</li>
+    <li><strong>how it thinks.</strong> in percentages, not dollars: each year of age, each kilometre, each feature moves the price by a share of its value. that's why one model can price a $1,000 beater and a $100,000 truck.</li>
+    <li><strong>what moves the price most.</strong> a diesel engine (+72%), pickups and trucks (+57–60%), and the badge (a porsche asks about twice what the same ford would). each year of age costs about 10% when the car is new; every 10,000 km costs about 2%.</li>
+    <li><strong>how good it is.</strong> graded on 25,330 listings it never saw, its typical miss is about $2,200 cad, and the price ranges it quotes catch the real price 95% of the time.</li>
+    <li><strong>where it fails.</strong> special cars. it priced a lexus is f, my dream car, like any old lexus v8 and came in 44% low, because what makes the car special is its model name, and the model doesn't use model names.</li>
+    <li><strong>the catch.</strong> the listings are american, from spring 2021. prices are converted to canadian dollars at that spring's exchange rate, but canadian dealers usually ask more, so treat the number as a rough guide, not a quote.</li>
 </ul>
-
-<p class="meta">want the rigor? the <a href="technical.html">full technical write-up</a> has the cleaning log, box-cox, diagnostics, robust inference, and all the figures — and everything on this page, the predictor included, regenerates from one pipeline in the <a href="https://github.com/katsuma0/used-car-price-project">repository</a>. data: <a href="https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data">used cars dataset</a> by austin reese. built on coursework from stats 3a03 and math 3mb3, mcmaster university.</p>
 
 <footer>
     <p>katsuma onishi · <a href="mailto:katsuma123@gmail.com">katsuma123@gmail.com</a></p>
-    <p>last updated: november 2026</p>
+    <p>last updated: december 2026</p>
 </footer>
 
 </main>
