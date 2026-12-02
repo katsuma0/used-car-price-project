@@ -36,7 +36,7 @@ def _load_diag(name):
 
 def fig_raw_vs_log():
     d1 = _load_diag("diag_m1.parquet")
-    d3 = _load_diag("diag_m3.parquet")
+    d3 = _load_diag("diag_m4.parquet")
     rng = np.random.default_rng(7)
     i1 = rng.choice(len(d1), N_PTS, replace=False)
     i3 = rng.choice(len(d3), N_PTS, replace=False)
@@ -60,12 +60,12 @@ def fig_raw_vs_log():
         ax = axes[1, 0]
         _scatter(ax, d3["fitted"].iloc[i3], d3["resid"].iloc[i3], t)
         ax.axhline(0, color=t["ink"], linewidth=1)
-        ax.set_title("M3 (log price): residuals vs fitted")
+        ax.set_title("M4 (log price): residuals vs fitted")
         ax.set_xlabel("fitted value (log price)")
         ax.set_ylabel("residual (log units)")
         ax = axes[1, 1]
         _qq(ax, d3["student"].iloc[i3].to_numpy(), t)
-        ax.set_title("M3: normal Q-Q")
+        ax.set_title("M4: normal Q-Q")
         ax.set_ylabel("studentized residuals")
         for ax in axes.flat:
             ax.tick_params(length=0)
@@ -74,7 +74,7 @@ def fig_raw_vs_log():
 
 
 def fig_final_diagnostics():
-    d3 = _load_diag("diag_m3.parquet")
+    d3 = _load_diag("diag_m4.parquet")
     rng = np.random.default_rng(7)
     i3 = rng.choice(len(d3), N_PTS, replace=False)
     s = d3.iloc[i3]

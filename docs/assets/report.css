@@ -105,6 +105,49 @@ pre {
 .tile .t-note { color: var(--ink-2); font-size: 0.8rem; }
 .tile .t-note.up { color: var(--good); }
 
+/* ---------------------------------------------------------- predictor */
+.predictor {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 16px 16px 14px;
+  margin: 1.2rem 0 1.6rem;
+}
+.p-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 10px 14px;
+  margin-bottom: 4px;
+}
+.p-field label {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  margin-bottom: 3px;
+}
+.p-field select, .p-field input {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-transform: lowercase;
+}
+.p-field select:focus-visible, .p-field input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+.p-result {
+  border-top: 1px solid var(--rule);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.p-price { font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
+.p-range { margin-top: 2px; }
+.p-note { color: var(--ink-2); font-size: 0.8rem; margin-top: 6px; }
+
+
 /* ------------------------------------------------------------ figures */
 figure { margin: 1.2rem 0 1.6rem; }
 figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; }

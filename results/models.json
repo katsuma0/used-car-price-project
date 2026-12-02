@@ -2,7 +2,7 @@
   "models": [
     {
       "name": "M1 dollar (2025 spec)",
-      "formula": "price ~ age + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan'))",
+      "formula": "price ~ age + odo10k + cylinders_num + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan'))",
       "nobs": 57715,
       "df_model": 56,
       "r2": 0.6697196493458948,
@@ -15,7 +15,7 @@
     },
     {
       "name": "M2 log(price) + drive",
-      "formula": "log_price ~ age + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
+      "formula": "log_price ~ age + odo10k + cylinders_num + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
       "nobs": 57715,
       "df_model": 58,
       "r2": 0.7660118101267768,
@@ -28,7 +28,7 @@
     },
     {
       "name": "M3 final (+ age^2)",
-      "formula": "log_price ~ age + I(age**2) + odo10k + cylinders + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
+      "formula": "log_price ~ age + I(age**2) + odo10k + cylinders_num + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd'))",
       "nobs": 57715,
       "df_model": 59,
       "r2": 0.7720057515411971,
@@ -38,6 +38,19 @@
       "f_stat": 3308.884511229341,
       "f_p": 0.0,
       "resid_se": 0.3798988835228433
+    },
+    {
+      "name": "M4 expanded data + state",
+      "formula": "log_price ~ age + I(age**2) + odo10k + C(cylinders_cat, Treatment('4')) + C(manufacturer, Treatment('ford')) + C(condition, Treatment('good')) + C(fuel, Treatment('gas')) + C(title_status, Treatment('clean')) + C(transmission, Treatment('automatic')) + C(type, Treatment('sedan')) + C(drive, Treatment('fwd')) + C(state, Treatment('ca'))",
+      "nobs": 101867,
+      "df_model": 118,
+      "r2": 0.800748469947741,
+      "adj_r2": 0.800517392378195,
+      "aic": 84822.67022729968,
+      "bic": 85956.90960236211,
+      "f_stat": 3465.279955648541,
+      "f_p": 0.0,
+      "resid_se": 0.3667107060835183
     }
   ],
   "f_tests": [
@@ -68,6 +81,13 @@
       "p": 0.0,
       "df_num": 33,
       "df_den": 57655
+    },
+    {
+      "test": "region: state block in M4 (HC1 robust Wald)",
+      "F": 69.98942104413783,
+      "p": 0.0,
+      "df_num": 50,
+      "df_den": 101748
     }
   ],
   "breusch_pagan": {
@@ -78,15 +98,19 @@
     "M3_log": {
       "lm": 1593.1822710053434,
       "lm_p": 3.40729887759305e-294
+    },
+    "M4_log": {
+      "lm": 2792.366986061437,
+      "lm_p": 0.0
     }
   },
   "boxcox": {
-    "mle": 0.18,
+    "mle": 0.21500000000000002,
     "ci": [
-      0.17500000000000004,
-      0.18
+      0.21500000000000002,
+      0.22000000000000003
     ]
   },
-  "train_n": 57715,
-  "test_n": 14405
+  "train_n": 101867,
+  "test_n": 25330
 }

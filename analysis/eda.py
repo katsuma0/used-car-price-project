@@ -90,8 +90,8 @@ def fig_brand_medians(df):
 
 
 def fig_correlations(df):
-    cols = ["price", "log_price", "age", "odometer", "cylinders"]
-    labels = ["price", "log(price)", "age", "odometer", "cylinders"]
+    cols = ["price", "log_price", "age", "odometer", "cylinders_num"]
+    labels = ["price", "log(price)", "age", "odometer", "cylinders\n(where stated)"]
     corr = df[cols].corr(method="pearson")
     for name, t in each_theme():
         fig, ax = plt.subplots(figsize=(6.4, 5.2))

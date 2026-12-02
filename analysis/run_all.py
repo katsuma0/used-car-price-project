@@ -6,6 +6,7 @@ Expects the raw Kaggle export at data/raw/vehicles.csv (see README).
 import clean
 import diagnostics
 import eda
+import export_predictor
 import model
 import results_figs
 import validate
@@ -17,4 +18,6 @@ if __name__ == "__main__":
     diagnostics.main()
     validate.main()
     results_figs.main()
-    print("\npipeline complete: results/ and docs/figures/ are up to date")
+    export_predictor.main()
+    print("\npipeline complete: results/, docs/figures/ and the predictor "
+          "bundle are up to date")

@@ -8,16 +8,16 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from spec import F_M3, load, split
+from spec import F_M4, load, split
 from style import RESULTS, dollars, each_theme, save, seq_cmap
 
 
 def fig_actual_vs_predicted():
     df = load()
     train, test = split(df)
-    m3 = smf.ols(F_M3, data=train).fit()
-    smear = float(np.mean(np.exp(m3.resid)))
-    pred = np.exp(m3.predict(test)) * smear
+    m4 = smf.ols(F_M4, data=train).fit()
+    smear = float(np.mean(np.exp(m4.resid)))
+    pred = np.exp(m4.predict(test)) * smear
     actual = test["price"].to_numpy()
     for name, t in each_theme():
         fig, ax = plt.subplots(figsize=(7.0, 6.4))
@@ -68,7 +68,15 @@ NICE = {
     "type: hatchback": "hatchback (vs sedan)",
     "drive: 4wd": "4wd (vs fwd)",
     "drive: rwd": "rwd (vs fwd)",
-    "cylinders": "per extra cylinder",
+    "drive: not stated": "drive not stated",
+    "condition: not stated": "condition not stated",
+    "fuel: electric": "electric (vs gas)",
+    "cylinders_cat: 3": "3 cylinders (vs 4)",
+    "cylinders_cat: 5": "5 cylinders (vs 4)",
+    "cylinders_cat: 6": "6 cylinders (vs 4)",
+    "cylinders_cat: 8": "8 cylinders (vs 4)",
+    "cylinders_cat: 10 or more": "10+ cylinders (vs 4)",
+    "cylinders_cat: not stated": "cylinders not stated",
     "odo10k": "per 10,000 miles",
 }
 
@@ -122,7 +130,7 @@ STORY = {
     "type: coupe": "coupe (vs sedan)",
     "transmission: manual": "manual transmission",
     "type: SUV": "suv (vs sedan)",
-    "cylinders": "each extra cylinder",
+    "cylinders_cat: 8": "8 cylinders (vs 4)",
     "odo10k": "every 10,000 miles",
     "title_status: rebuilt": "rebuilt title",
     "condition: fair": '"fair" condition (vs good)',
@@ -181,9 +189,9 @@ def fig_model_comparison():
     with open(RESULTS / "validation.json") as f:
         v = json.load(f)
     names = ["M1 dollar (2025 spec)", "M2 log(price) + drive",
-             "M3 final (+ age^2)"]
+             "M3 final (+ age^2)", "M4 (same held-out listings as M3)"]
     labels = ["M1 · dollars\n(2025 spec)", "M2 · log price\n+ drive",
-              "M3 · log price\n+ drive + age²"]
+              "M3 · log price\n+ drive + age²", "M4 · 76% more data\n+ state"]
     mae = [v["test_metrics"][n]["mae"] for n in names]
     medae = [v["test_metrics"][n]["medae"] for n in names]
     for name, t in each_theme():
@@ -191,7 +199,7 @@ def fig_model_comparison():
         for ax, vals, ttl in [(axes[0], mae, "mean absolute error"),
                               (axes[1], medae, "median absolute error")]:
             y = np.arange(len(vals))[::-1]
-            colors = [t["deemph"], t["deemph"], t["s1"]]
+            colors = [t["deemph"], t["deemph"], t["deemph"], t["s1"]]
             ax.barh(y, vals, height=0.52, color=colors)
             for yi, vi in zip(y, vals):
                 ax.annotate(f"${vi:,.0f}", xy=(vi, yi), xytext=(6, 0),

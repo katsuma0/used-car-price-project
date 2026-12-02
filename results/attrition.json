@@ -30,45 +30,45 @@
     "removed": 14383
   },
   {
-    "step": "fuel in gas/diesel/hybrid",
-    "note": "'other' fuel is unlabeled; EVs have no cylinder count and the 44 surviving 'electric' rows are mostly mislabeled gas cars",
-    "rows": 196891,
-    "removed": 9992
+    "step": "fuel in gas/diesel/hybrid/electric",
+    "note": "'other' fuel is unlabeled, not a real category",
+    "rows": 197604,
+    "removed": 9279
   },
   {
     "step": "transmission automatic/manual",
     "note": "'other' transmission is unlabeled, not a real category",
-    "rows": 187620,
-    "removed": 9271
+    "rows": 188145,
+    "removed": 9459
   },
   {
     "step": "title clean/rebuilt/salvage",
     "note": "lien/missing/parts-only listings are not straightforward sales",
-    "rows": 183620,
-    "removed": 4000
+    "rows": 184128,
+    "removed": 4017
   },
   {
     "step": "known body type (no buses)",
     "note": "unlabeled body types dropped; buses are not passenger cars",
-    "rows": 131882,
-    "removed": 51738
+    "rows": 132270,
+    "removed": 51858
   },
   {
     "step": "no motorcycles",
     "note": "harley-davidson rows are motorcycles in a car dataset",
-    "rows": 131854,
+    "rows": 132242,
     "removed": 28
   },
   {
-    "step": "complete cases",
-    "note": "rows missing any modeling variable dropped",
-    "rows": 72147,
-    "removed": 59707
+    "step": "required fields present",
+    "note": "price, year, brand, odometer, fuel, title, transmission, body type; condition/drive/cylinders may be 'not stated'",
+    "rows": 127269,
+    "removed": 4973
   },
   {
     "step": "manufacturers with 100+ listings",
-    "note": "dropped: alfa-romeo (14), aston-martin (6), ferrari (7)",
-    "rows": 72120,
-    "removed": 27
+    "note": "dropped: alfa-romeo (48), aston-martin (11), ferrari (13)",
+    "rows": 127197,
+    "removed": 72
   }
 ]
