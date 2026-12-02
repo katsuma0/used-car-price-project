@@ -5,7 +5,8 @@
  *                + one coefficient per chosen category level
  * then exp(), times Duan's smearing factor. The 95% range is
  * exp(log mean +/- 1.96 * residual SE) -- with ~102k training rows the
- * leverage part of the prediction variance is negligible.
+ * leverage part of the prediction variance is typically below 0.2% (about
+ * 1% for the rarest feature combinations) and is ignored.
  *
  * Works as a browser script (defines window.CarPricer) and as a CommonJS
  * module, so scripts/test_predictor.mjs can prove this file reproduces

@@ -1,6 +1,6 @@
 # Analyzing and Predicting Used Car Prices, Take Two
 
-A linear regression analysis of ~72,000 de-duplicated Craigslist used-car
+A linear regression analysis of ~127,000 de-duplicated Craigslist used-car
 listings, rebuilt from my [2025 project](https://github.com/katsuma0/used-car-price-project)
 with the full applied-regression toolkit from my McMaster statistics courses
 (STATS 3A03, MATH 3MB3).

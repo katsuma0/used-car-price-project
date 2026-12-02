@@ -5,7 +5,8 @@ page can do in a few lines of JavaScript: intercept + numeric terms +
 one coefficient per chosen category level, exponentiated and corrected
 by Duan's smearing factor. The 95% range uses the residual SE alone --
 with ~102k training rows the leverage part of the prediction variance is
-below 0.2% and is ignored.
+typically below 0.2% (about 1% for the rarest feature combinations) and
+is ignored.
 
 The bundle also carries check vectors: cars priced here by statsmodels,
 which scripts/test_predictor.mjs re-prices with the same JSON in Node to

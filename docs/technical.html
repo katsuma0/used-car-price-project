@@ -199,7 +199,7 @@
     <picture>
         <source media="print" srcset="figures/light/06-boxcox.png">
         <source media="(prefers-color-scheme: dark)" srcset="figures/dark/06-boxcox.png">
-        <img src="figures/light/06-boxcox.png" alt="box-cox profile log-likelihood peaking at lambda 0.21, with lambda 0 marked" width="1560" height="744">
+        <img src="figures/light/06-boxcox.png" alt="box-cox profile log-likelihood peaking at lambda 0.22, with lambda 0 marked" width="1560" height="744">
     </picture>
     <figcaption>profile log-likelihood of the box-cox parameter, fit within the full model on the training split.</figcaption>
 </figure>
@@ -233,7 +233,7 @@
 <ul>
     <li><strong>curvature.</strong> adding age² to m2: robust wald f(1, 57,655) = 986.0, p &lt; 2.2×10⁻¹⁶ (classical partial f = 1,515.7). the depreciation curve genuinely bends.</li>
     <li><strong>brand.</strong> dropping all 33 brand dummies from m3: robust wald f(33, 57,655) = 223.6, p &lt; 2.2×10⁻¹⁶ (classical f = 210.4). who made the car matters after everything else is held fixed.</li>
-    <li><strong>region.</strong> dropping all 50 state dummies from m4: robust wald f(50, 101,748) = 70.0, p &lt; 2.2×10⁻¹⁶. where the car sits moves its asking price — the same car asks about 20% less in connecticut than in oregon.</li>
+    <li><strong>region.</strong> dropping all 50 state dummies from m4: robust wald f(50, 101,748) = 70.0, p &lt; 2.2×10⁻¹⁶. where the car sits moves its asking price — the same car asks about 23% less in connecticut than in oregon.</li>
 </ul>
 
 <p>multicollinearity is checked with variance inflation factors on the final specification without its polynomial term: the largest is 2.73, and no term exceeds the usual concern threshold of 5 (full table in <a href="data/vif.csv">vif.csv</a>). age and odometer are correlated, but not enough to destabilize the coefficients.</p>
@@ -312,7 +312,7 @@
 
 <h2 id="predictor">how the in-page predictor works</h2>
 
-<p>the <a href="./#price">interactive predictor</a> on the short page is the final model itself, not an approximation. because the model is linear in log(price), a prediction is one dot product: the exported bundle (<a href="data/predictor.json">predictor.json</a>, 8 kb) carries the intercept, the numeric coefficients, one coefficient per category level, the residual standard error and the smearing factor, and the page computes exp(x'β)·smear in a few lines of javascript. the 95% range uses the residual se alone — with ~102k training rows the leverage part of the prediction variance is below 0.2% and is ignored. "anywhere in the us" prices the car at the training-share-weighted average of the state effects. a node test (<code>scripts/test_predictor.mjs</code>) re-prices five reference cars with the same javascript and matches statsmodels to within 0.001% on the point prediction; the browser widget was verified against the same vectors. the predictor answers "what did sellers ask in spring 2021", because that is the only market the model has ever seen.</p>
+<p>the <a href="./#price">interactive predictor</a> on the short page is the final model itself, not an approximation. because the model is linear in log(price), a prediction is one dot product: the exported bundle (<a href="data/predictor.json">predictor.json</a>, 8 kb) carries the intercept, the numeric coefficients, one coefficient per category level, the residual standard error and the smearing factor, and the page computes exp(x'β)·smear in a few lines of javascript. the 95% range uses the residual se alone — with ~102k training rows the leverage part of the prediction variance is typically below 0.2% (about 1% for the rarest feature combinations) and is ignored. "anywhere in the us" prices the car at the training-share-weighted average of the state effects. a node test (<code>scripts/test_predictor.mjs</code>) re-prices five reference cars with the same javascript and matches statsmodels to within 0.001% on the point prediction; the browser widget was verified against the same vectors. the predictor answers "what did sellers ask in spring 2021", because that is the only market the model has ever seen.</p>
 
 <h2 id="effects">what moves the price</h2>
 
@@ -394,12 +394,12 @@
     <figcaption>predictions (blue) vs actual prices (orange) with 95% prediction intervals (gray bands).</figcaption>
 </figure>
 
-<p>the toyotas behave, and five of the six actual prices now land inside their intervals. the is f is still the honest lesson, in two parts. the model's point prediction still treats it as "a 13-year-old 8-cylinder lexus sedan" — a used ls 460, 44% below the real ask — because the 500-horsepower badge lives in the <code>model</code> column, which carries 9,650 distinct values and stays out of this regression. but the expanded model's uncertainty band now contains the truth: $34,999 sits inside the $8,992–$37,884 interval the leave-one-out prediction quotes. the 2025 autotrader listing remains outside its interval — four years of the wildest used-car market on record separate it from the data. (the 2025 version "did better" on the is f — 31% off instead of 58% on the same autotrader listing — but by accident: its straight-line depreciation overvalued all old cars, which happened to flatter the one old car that actually holds its value.)</p>
+<p>the toyotas behave, and five of the six actual prices now land inside their intervals. the is f is still the honest lesson, in two parts. the model's point prediction still treats it as "a 13-year-old 8-cylinder lexus sedan" — a used ls 460, 44% below the real ask — because the 500-horsepower badge lives in the <code>model</code> column, which carries 13,798 distinct values and stays out of this regression. but the expanded model's uncertainty band now contains the truth: $34,999 sits inside the $8,992–$37,884 interval the leave-one-out prediction quotes. the 2025 autotrader listing remains outside its interval — four years of the wildest used-car market on record separate it from the data. (the 2025 version "did better" on the is f — 31% off instead of 58% on the same autotrader listing — but by accident: its straight-line depreciation overvalued all old cars, which happened to flatter the one old car that actually holds its value.)</p>
 
 <h2 id="limits">what i'd still improve</h2>
 
 <ul>
-    <li><strong>model-level effects.</strong> still the is f problem. random effects or partial pooling over the ~9,600-value model column (or even a curated "enthusiast car" flag) would price special cars without exploding the design matrix.</li>
+    <li><strong>model-level effects.</strong> still the is f problem. random effects or partial pooling over the ~13,800-value model column (or even a curated "enthusiast car" flag) would price special cars without exploding the design matrix.</li>
     <li><strong>interval calibration across the price range.</strong> coverage runs 92.1% on the cheapest quartile to 98.0% on the priciest; variance that depends on price level (or a quantile-regression interval) would even it out.</li>
     <li><strong>asking vs selling.</strong> craigslist prices are asks, not transactions. every effect here is an effect on what sellers hope, measured precisely.</li>
     <li><strong>a time index.</strong> the model is a snapshot of april–may 2021 — the start of the wildest used-car market in memory. a multi-period dataset with a month index would separate the car from the market and make the autotrader comparison clean. (no reachable public dataset offered a compatible second snapshot; the expansion came from using all of this one instead.)</li>
