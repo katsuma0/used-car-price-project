@@ -148,6 +148,23 @@ def main():
         })
     bundle["checks"] = checks
 
+    # ---- a sample of real training listings for the page's regression
+    # chart. Categorical columns are stored as indexes into level_order,
+    # so the page can compute each listing's partial residual: its log
+    # price with every term except the plotted one swapped for the
+    # visitor's car, which makes the dots scatter around the model line.
+    rng = np.random.default_rng(138)
+    pick = train.iloc[rng.choice(len(train), 400, replace=False)]
+    sample = {
+        "age": pick["age"].astype(int).tolist(),
+        "odo10k": pick["odo10k"].round(3).tolist(),
+        "log_price": pick["log_price"].round(4).tolist(),
+    }
+    for var in CAT_VARS:
+        idx = {lv: i for i, lv in enumerate(order[var])}
+        sample[var] = [idx[v] for v in pick[var]]
+    bundle["sample"] = sample
+
     out = ROOT / "docs" / "data" / "predictor.json"
     with open(out, "w") as f:
         json.dump(bundle, f)
