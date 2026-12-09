@@ -1,34 +1,31 @@
-# Analyzing and Predicting Used Car Prices, Take Two
+# Analyzing and Predicting Used Car Prices
 
-A linear regression analysis of ~127,000 de-duplicated Craigslist used-car
-listings, rebuilt from my [2025 project](https://github.com/katsuma0/used-car-price-project)
-with the full applied-regression toolkit from my McMaster statistics courses
-(STATS 3A03, MATH 3MB3).
+**My project:** a linear regression analysis of Craigslist used-car listings,
+written in R Markdown in 2025. The report is `index.html` at the root of this
+repo, published at
+[katsuma0.github.io/used-car-price-project](https://katsuma0.github.io/used-car-price-project/).
 
-**Read the write-up (and price a car yourself): [katsuma.ca/projects/linearregressioncarpriceanalysis](https://katsuma.ca/projects/linearregressioncarpriceanalysis/)**
+**The interactive version:** [katsuma.ca/projects/linearregressioncarpriceanalysis](https://katsuma.ca/projects/linearregressioncarpriceanalysis/),
+a price calculator that shows the regression working as you pick a car.
+I used [Claude Code](https://claude.com/claude-code) to build it. It rebuilds
+my 2025 model in Python, following the "Future Improvements" section of my
+report: model log(price) instead of price, add more variables, and train
+on more listings. The Python pipeline in `analysis/` and the site in `docs/`
+were written with Claude Code.
 
-## What changed since 2025
+## What the rebuilt model changes
 
-| | 2025 version | this version |
+| | my 2025 model | interactive version |
 |---|---|---|
-| response | price in dollars | log(price), chosen by Box–Cox |
-| duplicate listings | kept | removed (171,428 cross-region reposts) |
-| luxury cars | deleted above $44,500 | kept to $125,000 |
-| diagnostics | — | residuals, Q–Q, scale-location, leverage, Cook's D, VIF, Breusch–Pagan |
-| inference | default standard errors | heteroskedasticity-robust (HC1), nested tests included |
-| missing fields | rows dropped | explicit "not stated" levels — 55,077 listings recovered |
-| region | ignored | a fixed effect for every US state + DC |
-| model choice | one model | four models, robust Wald tests, AIC, 5-fold CV |
-| uncertainty | one MAE number | 95% prediction intervals, coverage verified out of sample |
-| delivery | static report | the report + an in-page interactive predictor |
+| response | price in dollars | log(price) |
+| listings | complete cases only | 127,197 (missing fields kept as "not stated") |
+| luxury cars | removed above $44,500 | kept up to $125,000 |
+| features | age, odometer, cylinders, brand, condition, fuel, title, transmission, body type | the same, plus age², drive type and state |
+| typical miss on held-out cars | about $3,700 CAD | about $2,200 CAD |
 
-Headline results (November 2026 update, model M4 trained on 101,867
-listings): held-out R² = 0.81 (log price), median absolute error $1,801 on
-the same held-out cars where the 2025 spec misses by $3,032 — more data
-improved every metric — and 95% prediction intervals that cover 95.3% of
-25,330 held-out prices. The site's predictor runs this exact model in the
-browser from an exported coefficient bundle; `scripts/test_predictor.mjs`
-proves the JavaScript math matches statsmodels.
+The calculator runs the model in the browser from an exported coefficient
+file; `scripts/test_predictor.mjs` checks the JavaScript math matches the
+Python fit.
 
 ## Repository layout
 
@@ -54,7 +51,7 @@ data/
   raw/                 put vehicles.csv here (gitignored, 1.4 GB)
 results/               attrition log, model summaries, coefficient tables,
                        validation metrics (JSON/CSV, all quoted in the report)
-docs/                  the report site (GitHub Pages), figures in light + dark
+docs/                  the interactive calculator site
 ```
 
 ## Reproducing
